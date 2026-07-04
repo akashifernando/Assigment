@@ -42,6 +42,80 @@ describe('GET /tickets', () => {
     expect(unassigned.assigneeName).toBeNull();
     expect(unassigned.commentCount).toBe(0);
   });
+
+  it('reports SLA status per ticket', async () => {
+    const res = await app.inject({ method: 'GET', url: '/tickets' });
+    const tickets = res.json();
+
+    // 'Slow reports page' is 2 days old with a 24h SLA and unresolved.
+    const breached = tickets.find((t: any) => t.subject === 'Slow reports page');
+    expect(breached.slaStatus).toBe('breached');
+
+    // 'Printer on fire' is 2h old with a 4h SLA.
+    const onTrack = tickets.find((t: any) => t.subject === 'Printer on fire');
+    expect(onTrack.slaStatus).toBe('on_track');
+  });
+
+  it('filters by status', async () => {
+    const res = await app.inject({ method: 'GET', url: '/tickets?status=open' });
+
+    expect(res.statusCode).toBe(200);
+    const tickets = res.json();
+    expect(tickets).toHaveLength(2);
+    expect(tickets.every((t: any) => t.status === 'open')).toBe(true);
+  });
+
+  it('filters by assignee', async () => {
+    const res = await app.inject({ method: 'GET', url: '/tickets?assigneeId=1' });
+
+    expect(res.statusCode).toBe(200);
+    const tickets = res.json();
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0].subject).toBe('Printer on fire');
+  });
+
+  it('filters to unassigned tickets', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tickets?assigneeId=unassigned',
+    });
+
+    expect(res.statusCode).toBe(200);
+    const tickets = res.json();
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0].subject).toBe('Unassigned question');
+    expect(tickets[0].assigneeId).toBeNull();
+  });
+
+  it('combines status and assignee filters', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/tickets?status=in_progress&assigneeId=1',
+    });
+
+    expect(res.statusCode).toBe(200);
+    // Ticket 1 is open (not in_progress), so the combination excludes it.
+    expect(res.json()).toHaveLength(0);
+  });
+
+  it('rejects an invalid status filter', async () => {
+    const res = await app.inject({ method: 'GET', url: '/tickets?status=archived' });
+
+    expect(res.statusCode).toBe(400);
+  });
+});
+
+describe('GET /agents', () => {
+  it('lists agents ordered by name', async () => {
+    const res = await app.inject({ method: 'GET', url: '/agents' });
+
+    expect(res.statusCode).toBe(200);
+    const agents = res.json();
+    expect(agents).toEqual([
+      { id: 1, name: 'Ada Fixture' },
+      { id: 2, name: 'Grace Fixture' },
+    ]);
+  });
 });
 
 describe('GET /tickets/:id', () => {

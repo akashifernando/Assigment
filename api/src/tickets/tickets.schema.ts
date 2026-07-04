@@ -4,6 +4,15 @@ export const ticketIdParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
+export const listTicketsQuerySchema = z.object({
+  status: z.enum(['open', 'in_progress', 'resolved', 'closed']).optional(),
+  // A positive id filters to that agent; 'unassigned' filters to tickets with
+  // no assignee.
+  assigneeId: z
+    .union([z.coerce.number().int().positive(), z.literal('unassigned')])
+    .optional(),
+});
+
 export const createTicketSchema = z.object({
   subject: z.string().min(1).max(200),
   description: z.string().min(1),

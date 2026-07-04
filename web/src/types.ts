@@ -7,6 +7,7 @@ export interface Ticket {
   assigneeId: number | null;
   assigneeName: string | null;
   slaHours: number;
+  slaStatus: 'on_track' | 'breached' | null;
   commentCount: number;
   createdAt: string;
   updatedAt: string;
@@ -24,4 +25,9 @@ export interface Comment {
 
 export interface TicketWithComments extends Ticket {
   comments: Comment[];
+}
+
+export interface Agent {
+  id: number;
+  name: string;
 }

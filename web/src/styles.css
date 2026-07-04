@@ -74,6 +74,28 @@ a {
   color: #777;
 }
 
+.sla-on_track {
+  background: #e7f0e7;
+  color: #2f6f2f;
+}
+
+.sla-breached {
+  background: #f4e3e3;
+  color: #a33;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.filters select {
+  font-size: 0.9rem;
+  padding: 0.15rem 0.3rem;
+}
+
 .ticket-meta {
   display: grid;
   grid-template-columns: 8rem 1fr;
